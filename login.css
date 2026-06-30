@@ -1,0 +1,366 @@
+/* ============================================================
+   Syrma SGS Equipment Management System
+   Lamp-Themed Login Page Styles
+   ============================================================ */
+
+:root {
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --bulb-off: #3a3f4a;
+  --bulb-on: #ffe9b3;
+  --bulb-glow: #ffd87a;
+  --cord-color: #2b3040;
+  --accent: #06b6d4;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body.lamp-body {
+  font-family: var(--font-sans);
+  background: radial-gradient(ellipse at 50% -10%, #11151f 0%, #060810 55%, #020308 100%);
+  color: #e2e8f0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Subtle room vignette */
+.room-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 30%, transparent 0%, rgba(0,0,0,0.55) 75%, rgba(0,0,0,0.85) 100%);
+  z-index: 1;
+  transition: background 0.8s ease;
+}
+
+/* Faint floor reflection texture */
+.floor-shadow {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 35vh;
+  background: linear-gradient(to top, rgba(0,0,0,0.65), transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ------------------------------------------------------------
+   Lamp Scene
+   ------------------------------------------------------------ */
+.lamp-scene {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 1rem 4rem;
+}
+
+.lamp-rig {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 0;
+  user-select: none;
+}
+
+.lamp-cord {
+  width: 2px;
+  height: 90px;
+  background: linear-gradient(to bottom, var(--cord-color), #444b5e);
+  transform-origin: top center;
+  animation: cordSway 4.5s ease-in-out infinite;
+}
+
+.lamp-on .lamp-cord {
+  background: linear-gradient(to bottom, #5b6478, #6b7488);
+}
+
+.lamp-shade-wrap {
+  position: relative;
+  transform-origin: top center;
+  animation: shadeSway 4.5s ease-in-out infinite;
+}
+
+.lamp-shade {
+  width: 0;
+  height: 0;
+  border-left: 60px solid transparent;
+  border-right: 60px solid transparent;
+  border-top: 70px solid #1c2230;
+  filter: drop-shadow(0 6px 10px rgba(0,0,0,0.6));
+  transition: border-top-color 0.6s ease;
+}
+
+.lamp-on .lamp-shade {
+  border-top-color: #2a3142;
+}
+
+.lamp-shade-inner-rim {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 8px;
+  border-radius: 50%;
+  background: #0c0f16;
+}
+
+.lamp-bulb {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 22px;
+  height: 26px;
+  border-radius: 45% 45% 60% 60%;
+  background: var(--bulb-off);
+  transition: background 0.5s ease, box-shadow 0.5s ease;
+  z-index: 3;
+}
+
+.lamp-on .lamp-bulb {
+  background: var(--bulb-on);
+  box-shadow:
+    0 0 18px 6px var(--bulb-glow),
+    0 0 45px 18px rgba(255, 216, 122, 0.55),
+    0 0 90px 40px rgba(255, 216, 122, 0.25);
+  animation: bulbFlicker 0.6s ease-out;
+}
+
+/* Light cone projected downward once lamp is on */
+.light-cone {
+  position: absolute;
+  top: 92px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 460px;
+  max-width: 80vw;
+  height: 520px;
+  background: conic-gradient(from 180deg at 50% 0%, transparent 0deg, rgba(255, 224, 153, 0.18) 90deg, rgba(255, 224, 153, 0.28) 180deg, rgba(255, 224, 153, 0.18) 270deg, transparent 360deg);
+  clip-path: polygon(46% 0%, 54% 0%, 100% 100%, 0% 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+  z-index: 0;
+}
+
+.lamp-on .light-cone {
+  opacity: 1;
+}
+
+/* Pull string + handle (the interactive control) */
+.pull-string {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 64px;
+  background: #555c6e;
+  transform-origin: top center;
+  animation: stringSway 3.2s ease-in-out infinite;
+  z-index: 4;
+}
+
+.pull-handle {
+  position: absolute;
+  top: 142px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f1f5f9, #94a3b8 70%);
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  z-index: 5;
+  transition: transform 0.15s ease, box-shadow 0.3s ease;
+  animation: stringSway 3.2s ease-in-out infinite;
+}
+
+.pull-handle:hover {
+  box-shadow: 0 2px 14px rgba(6, 182, 212, 0.45);
+}
+
+.pull-handle:active,
+.pull-handle.pulling {
+  transform: translateX(-50%) translateY(18px);
+}
+
+.pull-handle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.pull-hint {
+  margin-top: 190px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #64748b;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: hintPulse 2s ease-in-out infinite;
+}
+
+.pull-hint.hidden { display: none; }
+
+/* ------------------------------------------------------------
+   Brand + Login Card
+   ------------------------------------------------------------ */
+.lamp-brand {
+  margin-top: 28px;
+  text-align: center;
+  opacity: 0.35;
+  transition: opacity 0.8s ease;
+}
+
+.lamp-on .lamp-brand {
+  opacity: 1;
+}
+
+.login-card {
+  margin-top: 22px;
+  width: 100%;
+  max-width: 380px;
+  opacity: 0;
+  transform: translateY(18px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.login-card.visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.login-card-inner {
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(6, 182, 212, 0.18);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.02);
+  border-radius: 14px;
+  padding: 28px 26px;
+}
+
+.login-field label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: var(--font-mono);
+  color: #94a3b8;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.login-field input {
+  width: 100%;
+  background: #0a0e18;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: #e2e8f0;
+  font-size: 13px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15);
+}
+
+.login-submit {
+  width: 100%;
+  background: var(--accent);
+  color: #051018;
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: none;
+  border-radius: 8px;
+  padding: 11px 14px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+}
+
+.login-submit:hover:not(:disabled) {
+  background: #22d3ee;
+}
+
+.login-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-error {
+  background: rgba(244, 63, 94, 0.1);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+  font-size: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  line-height: 1.4;
+}
+
+.login-error.hidden { display: none; }
+
+/* ------------------------------------------------------------
+   Animations
+   ------------------------------------------------------------ */
+@keyframes cordSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(0.6deg); }
+}
+
+@keyframes shadeSway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+
+@keyframes stringSway {
+  0%, 100% { transform: translateX(-50%) rotate(0deg); }
+  50% { transform: translateX(-50%) rotate(1.5deg); }
+}
+
+@keyframes bulbFlicker {
+  0% { opacity: 0.2; }
+  20% { opacity: 1; }
+  35% { opacity: 0.45; }
+  55% { opacity: 1; }
+  70% { opacity: 0.7; }
+  100% { opacity: 1; }
+}
+
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@media (max-width: 420px) {
+  .light-cone { width: 320px; height: 420px; }
+  .lamp-rig { max-width: 300px; }
+}
